@@ -7,17 +7,8 @@ const createElement = (tag, className, id) => {
   if (id !== undefined) newElement.id = id;
   return newElement;
 };
-const getRandomHex = () => {
-  let hex = Number(getRandomNumber(256)).toString(16);
-  if (hex.length < 2) hex = "0" + hex;
-  return hex;
-};
-
 function getRandomColor() {
-  const red = getRandomHex();
-  const green = getRandomHex();
-  const blue = getRandomHex();
-  return `#${red}${green}${blue}`;
+  return `#${getRandomNumber(0x1000000).toString(16).padStart(6, "0")}`;
 }
 const getTextColor = (hexColor) => {
   const r = parseInt(hexColor.slice(1, 3), 16) * 299;
@@ -39,12 +30,12 @@ function getNewColorDiv(bgColor) {
   const newColorDiv = createElement("div", "pallete-color");
   newColorDiv.style.backgroundColor = bgColor;
   const newHexSpan = createElement("span", "hex-code-span");
-  newHexSpan.innerText = bgColor;
+  newHexSpan.textContent = bgColor;
   newHexSpan.style.color = getTextColor(bgColor);
   newColorDiv.addEventListener("click", () => {
     copyToClipboard(bgColor);
-    newHexSpan.innerText = "Copied";
-    setTimeout(() => (newHexSpan.innerText = bgColor), 1500);
+    newHexSpan.textContent = "Copied";
+    setTimeout(() => (newHexSpan.textContent = bgColor), 1500);
   });
   newColorDiv.appendChild(newHexSpan);
   return newColorDiv;
@@ -55,11 +46,11 @@ class ColorsCounter {
     let totalNumberOfColors = 5;
     this.incrementNumberOfColors = () => {
       if (totalNumberOfColors < 7)
-        getColorNumberElement().innerText = ++totalNumberOfColors;
+        getColorNumberElement().textContent = ++totalNumberOfColors;
     };
     this.decrementNumberOfColors = () => {
       if (totalNumberOfColors > 3)
-        getColorNumberElement().innerText = --totalNumberOfColors;
+        getColorNumberElement().textContent = --totalNumberOfColors;
     };
     this.getNumberOfColors = () => totalNumberOfColors;
     this.setNumberOfColors = (numberOfColors) => {
@@ -110,29 +101,28 @@ function changeTitleColors(currentColors) {
 }
 function generatePallete() {
   const palleteDiv = getElementById("colorPallete");
-  palleteDiv.innerHTML = "";
   const colorsList = palleteListhandler.getCurrentPallate();
   changeTitleColors(colorsList);
-  getColorNumberElement().innerText = colorsList.length;
+  getColorNumberElement().textContent = colorsList.length;
   document.documentElement.style.setProperty(
     "--number-of-colors",
     colorsList.length
   );
   colorCounter.setNumberOfColors(colorsList.length);
+  const fragment = document.createDocumentFragment();
   colorsList.forEach((currentColor) => {
-    const newColorDiv = getNewColorDiv(currentColor);
-    palleteDiv.appendChild(newColorDiv);
+    fragment.appendChild(getNewColorDiv(currentColor));
   });
+  palleteDiv.replaceChildren(fragment);
 }
 function changeTitleToCopied() {
-  const title = getElementById("title");
-  title.innerHTML = "";
-  const newTitleLetters = "Copied!".split("");
-  newTitleLetters.forEach((currentLetter, index) => {
+  const fragment = document.createDocumentFragment();
+  [..."Copied!"].forEach((currentLetter, index) => {
     const newSpan = createElement("span", `text-color${index + 1}`);
-    newSpan.innerText = currentLetter;
-    title.appendChild(newSpan);
+    newSpan.textContent = currentLetter;
+    fragment.appendChild(newSpan);
   });
+  getElementById("title").replaceChildren(fragment);
 }
 function addEventListeners() {
   getElementById("decreaseColorNumber").addEventListener("click", () => {
@@ -183,12 +173,6 @@ function addEventListeners() {
   });
 }
 
-function changeColor() {
-  let collection = document.getElementsByClassName("pallete-color");
-  for (let index = 0; index < collection.length; index++) {
-    collection[index].style.backgroundColor = getRandomColor();
-  }
-}
 function initiate() {
   addEventListeners();
   getElementById("generateButton").click();
